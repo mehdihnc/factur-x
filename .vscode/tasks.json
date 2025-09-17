@@ -1,0 +1,62 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+        "label": "FX: Générer (template A-3 figé)",
+        "type": "shell",
+        "options": {
+            "shell": {
+                "executable": "powershell.exe",
+                "args": [
+                    "-NoProfile",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-Command"
+                ]
+            }
+        },
+        "command": "if(Test-Path 'pdf\\invoice_facturx.pdf'){Remove-Item 'pdf\\invoice_facturx.pdf' -Force}; .\\.venv\\Scripts\\facturx-pdfgen.exe 'pdf\\invoice_template_pdfa.pdf' 'xml\\factur-x.xml' 'pdf\\invoice_facturx.pdf'"
+    },
+    {
+        "label": "FX: Vérifier PDF/A-3 (veraPDF)",
+        "type": "shell",
+        "options": {
+            "shell": {
+                "executable": "powershell.exe",
+                "args": [
+                    "-NoProfile",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-Command"
+                ]
+            }
+        },
+        "command": "$env:Path += ';' + $env:USERPROFILE + '\\verapdf'; & \"$env:USERPROFILE\\verapdf\\verapdf.bat\" --format text 'pdf\\invoice_facturx.pdf'"
+    },
+    {
+        "label": "FX: Build end-to-end",
+        "dependsOrder": "sequence",
+        "dependsOn": [
+            "FX: Générer (template A-3 figé)",
+            "FX: Vérifier PDF/A-3 (veraPDF)"
+        ],
+        "problemMatcher": [],
+        "group": {
+            "kind": "build",
+            "isDefault": true
+        }
+    },
+    {
+  "label": "FX: Compact journal",
+  "type": "shell",
+  "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile","-ExecutionPolicy","Bypass","-Command"] } },
+  "command": "powershell -ExecutionPolicy Bypass -File .\\audit\\compact_journal.ps1"
+},
+{
+  "label": "FX: Deliver (zip)",
+  "type": "shell",
+  "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile","-ExecutionPolicy","Bypass","-Command"] } },
+  "command": "Import-Csv audit\\journal_latest.csv | Where-Object {$_.statut -eq 'OK'} | Export-Csv -NoTypeInformation -Encoding UTF8 audit\\journal_OK.csv; New-Item -ItemType Directory -Force -Path deliver | Out-Null; (Import-Csv audit\\journal_OK.csv) | %% { Copy-Item $_.pdf_url deliver/ -Force }; 'file,sha256,size_bytes' | Out-File -Encoding utf8 deliver\\MANIFEST.csv; Get-ChildItem deliver\\*.pdf | %% { $h=Get-FileHash $_.FullName -Algorithm SHA256; \"$($_.Name),$($h.Hash.ToLower()),$($_.Length)\" | Add-Content -Encoding utf8 deliver\\MANIFEST.csv }; $zip = \"deliver\\invoices_$(Get-Date -Format yyyyMMdd-HHmm).zip\"; Compress-Archive -Path 'deliver\\*.pdf','deliver\\MANIFEST.csv' -DestinationPath $zip -Force; Write-Host ('ZIP prêt: ' + $zip)"
+}
+]
+}
