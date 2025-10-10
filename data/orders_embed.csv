@@ -1,0 +1,4 @@
+invoice_id,pdf,xml
+INV-2025-001,pdf/invoice_template_pdfa.pdf,xml/factur-x.xml
+INV-2025-002,pdf/invoice_template_pdfa.pdf,xml/factur-x.xml
+INV-2025-003,pdf/invoice_template_pdfa.pdf,xml/factur-x.xml

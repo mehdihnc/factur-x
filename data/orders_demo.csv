@@ -1,4 +1,4 @@
-invoice_id,invoice_date,due_date,currency,seller_name,seller_siren,seller_vat,buyer_name,buyer_siren,buyer_vat,line1_desc,line1_qty,line1_unit_ht,line1_tva,line2_desc,line2_qty,line2_unit_ht,line2_tva,shipping_ht,shipping_tva
-INV-2025-001,2025-09-10,2025-09-24,EUR,ACME SAS,812345678,FR45812345678,BETA SARL,812340001,FR72812340001,Tee-shirt noir M,2,25.00,20,Colissimo,1,6.50,20,4.90,20
-INV-2025-002,2025-09-10,2025-09-30,EUR,ACME SAS,812345678,FR45812345678,GAMMA SAS,812340002,FR26812340002,Sweat capuche L,1,49.00,20,,,0,0,6.90,20
-INV-2025-003,2025-09-10,2025-09-24,EUR,ACME SAS,812345678,FR45812345678,DELTA EURL,812340003,FR72812340003,Pack chaussettes,3,5.00,5.5,,,0,0,0,0
+invoice_id,invoice_date,due_date,currency,seller_name,seller_siren,seller_vat,buyer_name,buyer_siren,buyer_vat,line1_desc,line1_qty,line1_unit_ht,line1_tva,line2_desc,line2_qty,line2_unit_ht,line2_tva,shipping_ht,shipping_tva,pdf,xml
+INV-2025-001,2025-09-10,2025-09-24,EUR,ACME SAS,812345678,FR45812345678,BETA SARL,812340001,FR72812340001,Tee-shirt noir M,2,25.00,20,Colissimo,1,6.50,20,4.90,20,pdf/invoice_template_pdfa.pdf,xml/factur-x.xml
+INV-2025-002,2025-09-10,2025-09-30,EUR,ACME SAS,812345678,FR45812345678,GAMMA SAS,812340002,FR26812340002,Sweat capuche L,1,49.00,20,,,0,0,6.90,20,pdf/invoice_template_pdfa.pdf,xml/factur-x.xml
+INV-2025-003,2025-09-10,2025-09-24,EUR,ACME SAS,812345678,FR45812345678,DELTA EURL,812340003,FR72812340003,Pack chaussettes,3,5.00,5.5,,,0,0,0,0,pdf/invoice_template_pdfa.pdf,xml/factur-x.xml

@@ -1,33 +1,56 @@
 # fx-demo Starter Kit
 
-This kit contains a minimal structure to demonstrate a Factur-X style flow:
+CLI and assets to deliver the "last mile" of Factur-X compliance: embed EN-16931 XML into PDF/A-3, validate with VeraPDF + Schematron, and emit evidence packs ready for audits or downstream integrations.
 
-- `data/orders_demo.csv` — demo orders (3 cases: VAT 20%, 5.5%, shipping)
-- `xml/factur-x.xml` — sample XML payload (for embedding in PDF)
-- `pdf/invoice_blank.pdf` — a simple source PDF (not PDF/A-3 yet)
-- `audit/journal.csv` — headers for your audit log
-- `scripts/` — reserved for future automation scripts
+## Features
+- x-cli generate: builds a PDF/A-3 with XML embedded, runs VeraPDF + Schematron, writes reports and a manifest (hashes, timestamps, results) and can package an evidence ZIP.
+- x-cli bulk: processes a CSV (invoice_id, pdf, xml by default) to industrialise the workflow in batches.
+- Evidence artefacts: PDF, detached XML, VeraPDF report, Schematron SVRL, manifest JSON, optional ZIP bundle.
+- Dockerfile ships a reproducible environment (Python, VeraPDF CLI, Saxon HE).
 
-## How to generate a Factur-X PDF (local)
+## Requirements
+- Python ≥ 3.10 (venv recommended).
+- VeraPDF CLI available on PATH, or set VERAPDF_CLI / VERAPDF_HOME.
+- Java 11+ plus Saxon HE jar. Provide it via SAXON_JAR, SAXON_HOME, or the --saxon-jar option.
+- (Optional) Docker if you prefer the container image.
 
-1) Install Python 3.10+ and the library:
-```
-pip install --upgrade factur-x
-```
+## Setup
+`
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e .
+fx-cli --help
+`
+If the Schematron check warns about Saxon, run with --saxon-jar C:\path\to\saxon-he.jar or export SAXON_JAR once.
 
-2) Generate a PDF/A-3 with embedded XML (replace paths if needed):
-```
-python -m facturx.scripts.facturx_pdfgen pdf/invoice_blank.pdf xml/factur-x.xml pdf/invoice_facturx.pdf
-```
+## Quick start
+Generate a single invoice with the demo template:
+`
+fx-cli generate pdf/invoice_template_pdfa.pdf xml/factur-x.xml deliver/demo_facturx.pdf \
+    --reports-dir deliver/reports \
+    --saxon-jar C:\path\to\saxon-he.jar   # optional if auto-detected
+`
 
-3) Validate with VeraPDF (install it on your machine) to check PDF/A-3 conformance:
-```
-verapdf --format text pdf/invoice_facturx.pdf
-```
+Process a batch (example CSV provided):
+`
+fx-cli bulk data/orders_embed.csv --out-dir deliver/bulk_out \
+    --saxon-jar C:\path\to\saxon-he.jar   # optional
+`
+The sample data/orders_embed.csv ships ready for the CLI. To reuse data/orders_demo.csv, add pdf and xml columns or pass --pdf-col / --xml-col flags.
 
-4) Open the resulting PDF with Adobe Acrobat: you should see the embedded `factur-x.xml` in the Attachments pane.
+Examine outputs in deliver/ (single) or deliver/bulk_out/ (batch):
+- *_facturx.pdf (PDF/A-3 with XML embedded)
+- eports/*_verapdf.txt and eports/*_schematron.svrl.xml
+- *_manifest.json with SHA-256 hashes and tool results
+- Optional *_evidence.zip bundles (PDF, XML, reports, manifest)
 
-## Notes
-- The provided XML is **for demo** and not guaranteed schema-perfect for EN-16931. For Phase 1, the goal is the end-to-end **chain & audit**, not fiscal completeness.
-- Use `audit/journal.csv` as the model for your Google Sheets audit log (columns: invoice_id, statut, motif, horodatage, retries, pdf_url).
-- Next: hook this into Make (Webhook -> processing -> Sheets log -> Gmail alert).
+## Docker usage
+`
+docker build -t fx-cli .
+docker run --rm -v C:\Freelance\fx-demo-starter-kit\fx-demo:/app fx-cli generate \
+    pdf/invoice_template_pdfa.pdf xml/factur-x.xml /app/deliver/demo_facturx.pdf
+`
+The image already embeds VeraPDF and Saxon HE; mount your workspace to access inputs/outputs.
+
+## Legacy scripts
+PowerShell/Python utilities under scripts/legacy/ demonstrate older automation flows (journal CSV, VeraPDF checks). The CLI supersedes them but they remain for reference.

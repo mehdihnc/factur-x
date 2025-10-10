@@ -14,8 +14,18 @@ dependencies = [
   "lxml>=5.2",
   "click>=8.1",
   "factur-x>=3.0",
-  "python-dateutil>=2.9",
+  "python-dateutil>=2.9"
 ]
 
 [project.scripts]
 fx-cli = "fx_cli.main:app"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["fx_cli", "fx_cli.*"]
+exclude = ["tests*", "data*", "pdf*", "xml*", "deliver*", "audit*", "tmp*", "scripts*", "reports*"]
+
+[tool.setuptools.package-data]
+fx_cli = ["schematron/**/*.xsl"]
